@@ -1,7 +1,6 @@
 -- mason: LSP server installer/manager
 local mason = require("mason")
 local mason_lspconfig = require("mason-lspconfig")
-local lsp_util = require("lspconfig.util")
 
 mason.setup()
 mason_lspconfig.setup({
@@ -79,19 +78,9 @@ vim.diagnostic.config({
 })
 vim.diagnostic.enable()
 
-local root_markers = {
-  "pyrightconfig.json",
-  "pyproject.toml",
-  "setup.py",
-  "setup.cfg",
-  "Pipfile",
-  "requirements.txt",
-  ".git",
-}
-
 local function get_python_path(root_dir)
-  root_dir = root_dir or vim.loop.cwd()
-  local venv = lsp_util.path.join(root_dir, ".venv", "bin", "python")
+  root_dir = root_dir or vim.uv.cwd()
+  local venv = root_dir .. "/.venv/bin/python"
   if vim.fn.filereadable(venv) == 1 then
     return venv
   end
@@ -100,25 +89,20 @@ local function get_python_path(root_dir)
   return "python"
 end
 
-local function pyright_cmd()
-  local mason_bin = vim.fn.stdpath("data") .. "/mason/bin/pyright-langserver"
-  if vim.fn.executable(mason_bin) == 1 then
-    return { mason_bin, "--stdio" }
-  end
-  return { "pyright-langserver", "--stdio" }
-end
-
-local function pyright_root_dir(fname)
-  return lsp_util.root_pattern(unpack(root_markers))(fname)
-    or lsp_util.find_git_ancestor(fname)
-    or vim.loop.cwd()
-end
-
--- Setup pyright via lspconfig
-require("lspconfig").pyright.setup({
-  cmd = pyright_cmd(),
+-- Neovim 0.11+ native LSP config
+vim.lsp.config("pyright", {
+  cmd = { "pyright-langserver", "--stdio" },
+  filetypes = { "python" },
+  root_markers = {
+    "pyrightconfig.json",
+    "pyproject.toml",
+    "setup.py",
+    "setup.cfg",
+    "Pipfile",
+    "requirements.txt",
+    ".git",
+  },
   capabilities = capabilities,
-  root_dir = pyright_root_dir,
   settings = {
     python = {
       analysis = {
@@ -130,10 +114,14 @@ require("lspconfig").pyright.setup({
     },
   },
   on_init = function(client)
-    local root = client.config.root_dir or vim.loop.cwd()
-    client.config.settings.python.pythonPath = get_python_path(root)
+    local root = client.root_dir or vim.uv.cwd()
+    client.settings = vim.tbl_deep_extend("force", client.settings or {}, {
+      python = { pythonPath = get_python_path(root) },
+    })
   end,
 })
+
+vim.lsp.enable("pyright")
 
 -- LSP keymaps on attach
 vim.api.nvim_create_autocmd("LspAttach", {

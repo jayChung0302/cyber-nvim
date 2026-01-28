@@ -2,3 +2,10 @@
 *.swp
 *.swo
 *~
+
+# Test files
+hi.py
+ho.py
+
+# Local config
+lua/config/python_host.lua
