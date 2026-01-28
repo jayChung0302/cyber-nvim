@@ -1,238 +1,251 @@
-🧠 Cyber Neovim for Python / FastAPI / ML
+# Cyber Neovim for Python / FastAPI / ML
 
-- Neovim 0.11 + lazy.nvim + uv + FastAPI + PyTorch + Debug(DAP)
+Neovim 0.11 + lazy.nvim + uv + FastAPI + PyTorch + Debug(DAP)
+
 Apple Silicon(macOS arm64) 기준으로 완전 재현 가능한 설정
 
-## ✨ Features
+## Features
 
-- 🚀 Python / FastAPI / ML 개발 최적화
+- Python / FastAPI / ML 개발 최적화
+- 알고리즘 문제 풀이 (stdin / multi-case diff)
+- 디버깅 (breakpoint, 변수 hover, scopes, UI)
+- Cyber / Nerd / Neon 테마
+- LSP (Pyright) + 자동완성 (nvim-cmp)
+- 저장 시 자동 포맷 (isort -> black)
+- NERDTree + Telescope
+- Dashboard (시작 화면)
 
-- 🧪 알고리즘 문제 풀이 (stdin / multi-case diff)
+## Environment
 
-- 🐞 디버깅 (breakpoint, 변수 hover, scopes, UI)
+| 항목 | 값 |
+|------|-----|
+| OS | macOS (Apple Silicon arm64) |
+| Shell | zsh |
+| Terminal | iTerm2 |
+| Neovim | 0.11+ |
+| Python | uv (`.venv` 자동 감지) |
+| Plugin Manager | lazy.nvim |
 
-- 🎨 Cyber / Nerd / Neon 테마
+## Python 환경 자동 감지
 
-- 🧠 LSP (Pyright) + 자동완성
+LSP(Pyright)는 다음 순서로 Python 경로를 찾습니다:
 
-- ✂️ 저장 시 자동 포맷 (isort → black)
+1. `프로젝트루트/.venv/bin/python` (uv 환경)
+2. `python3` (PATH에 있는 것, conda activate 포함)
+3. `python`
 
-- 🌳 NERDTree + Telescope
-
-- 🧩 Dashboard (시작 화면)
-
-##  🖥️ Environment
-
-- OS: macOS (Apple Silicon arm64)
-
-- Shell: zsh
-
-- Terminal: iTerm2
-
-- Neovim: 0.11+
-
-Python: uv
-
-Plugin Manager: lazy.nvim
-
-### 1️⃣ 필수 시스템 패키지 설치
-Homebrew
-`/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"`
-
-Neovim & 필수 도구
-`brew install neovim git ripgrep fd luajit`
-
-### 2️⃣ ⚠️ 중요: Tree-sitter CLI 설치 (필수)
-
-`brew install tree-sitter-cli`
-
-
-확인:
-```
-which tree-sitter
-tree-sitter --version
+현재 사용 중인 Python 확인:
+```vim
+:lua print(vim.lsp.get_clients()[1].config.settings.python.pythonPath)
 ```
 
-정상 출력 예:
+---
+
+## Keymap Cheat Sheet
+
+> Leader 키: `Space`
+
+### 기본
+
+| 키 | 설명 |
+|----|------|
+| `<leader>w` | 저장 |
+| `<leader>q` | 종료 |
+
+### 창 분할 / 이동 / 리사이즈
+
+| 키 | 설명 |
+|----|------|
+| `<leader>sv` | 세로 분할 |
+| `<leader>sh` | 가로 분할 |
+| `<C-h/j/k/l>` | 창 이동 (좌/하/상/우) |
+| `<A-h/l>` | 창 너비 조절 (-5/+5) |
+| `<A-j/k>` | 창 높이 조절 (-2/+2) |
+
+### 파일 탐색 (Telescope / NERDTree)
+
+| 키 | 설명 |
+|----|------|
+| `<leader>ff` | 파일 검색 |
+| `<leader>fg` | 라이브 grep (텍스트 검색) |
+| `<leader>fb` | 버퍼 목록 |
+| `<leader>fr` | 최근 파일 |
+| `<leader>n` | NERDTree 토글 |
+| `<leader>nf` | NERDTree에서 현재 파일 찾기 |
+
+### LSP / 진단
+
+| 키 | 설명 |
+|----|------|
+| `gd` | 정의로 이동 |
+| `gr` | 참조 목록 |
+| `K` | 호버 (문서 보기) |
+| `<leader>rn` | 이름 변경 (rename) |
+| `<leader>ca` | 코드 액션 |
+| `<leader>e` | 진단 float 열기 |
+| `[d` | 이전 진단으로 이동 |
+| `]d` | 다음 진단으로 이동 |
+
+### 자동완성 (nvim-cmp)
+
+| 키 | 설명 |
+|----|------|
+| `<Tab>` | 완성 메뉴 열기 / 다음 항목 선택 |
+| `<S-Tab>` | 이전 항목 선택 |
+| `<CR>` (Enter) | 선택 확정 |
+| `<C-Space>` / `<C-@>` | 수동으로 완성 메뉴 열기 |
+| `<C-e>` | 완성 메뉴 닫기 |
+| `<C-b>` / `<C-f>` | 문서 스크롤 (위/아래) |
+
+### Python 실행
+
+| 키 | 설명 |
+|----|------|
+| `<leader>rr` | 현재 파일 실행 (`uv run python`) |
+| `<leader>ri` | input.txt를 stdin으로 실행 |
+| `<leader>rc` | cases diff 실행 (알고리즘) |
+| `<leader>at` | 알고리즘 템플릿 삽입 (빈 파일에서) |
+| `<leader>fa` | FastAPI 실행 (`uvicorn main:app --reload`) |
+
+### 디버깅 (DAP)
+
+| 키 | 설명 |
+|----|------|
+| `<leader>db` | 브레이크포인트 토글 |
+| `<leader>dB` | 조건부 브레이크포인트 |
+| `<leader>dc` | 계속 (continue) |
+| `<leader>do` | Step Over |
+| `<leader>di` | Step Into |
+| `<leader>dO` | Step Out |
+| `<leader>dh` | 변수 호버 |
+| `<leader>ds` | Scopes 보기 |
+| `<leader>du` | DAP UI 토글 |
+| `<leader>dp` | REPL 열기 |
+| `<leader>dr` | 재시작 |
+| `<leader>dq` | 종료 |
+
+### 테마 변경
+
+| 키 | 설명 |
+|----|------|
+| `<leader>tc` | Cyberdream |
+| `<leader>tt` | Tokyonight Storm |
+| `<leader>to` | Oxocarbon |
+| `<leader>tm` | Catppuccin Mocha |
+
+---
+
+## Installation
+
+### 1. 필수 시스템 패키지 설치
+
+```bash
+# Homebrew
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+
+# Neovim & 필수 도구
+brew install neovim git ripgrep fd luajit
+
+# Tree-sitter CLI (필수)
+brew install tree-sitter
 ```
-/opt/homebrew/bin/tree-sitter
-tree-sitter 0.26.x
+
+### 2. iTerm2 폰트 설정
+
+```bash
+brew tap homebrew/cask-fonts
+brew install --cask font-jetbrains-mono-nerd-font
 ```
 
-❗ tree-sitter만 설치하면 안 되고
-❗ **반드시 tree-sitter-cli**여야 한다.
+iTerm2 설정:
+- Font: `JetBrainsMono Nerd Font`
+- Size: 13~14
+- Use ligatures: ON
 
-### 3️⃣ iTerm2 (권장 설정)
-Font
-`brew tap homebrew/cask-fonts`
-`brew install --cask font-jetbrains-mono-nerd-font`
+### 3. Neovim 설정 설치
 
-
-Font: JetBrainsMono Nerd Font
-
-Size: 13~14
-
-Ligatures: ON
-
-Transparency: 5~10%
-
-### 4️⃣ Neovim 설정 설치
-Clone + Symlink
 ```bash
 git clone https://github.com/jayChung0302/cyber-nvim.git ~/.dotfiles/nvim
 rm -rf ~/.config/nvim
 ln -s ~/.dotfiles/nvim ~/.config/nvim
 ```
 
-### 5️⃣ 최초 실행
-`nvim`
+### 4. 최초 실행
 
+```bash
+nvim
+```
 
-플러그인 설치가 자동으로 진행됨.
+플러그인 자동 설치 후:
+```vim
+:Lazy sync
+:TSInstall lua python bash json yaml markdown
+```
 
-설치 완료 후:
+### 5. Python 프로젝트 설정 (uv)
 
-`:Lazy sync`
+```bash
+uv venv
+uv pip install black isort debugpy pyright
+```
 
-### 6️⃣ Tree-sitter 파서 설치
+---
 
-Neovim 안에서:
+## Troubleshooting
 
-`:TSInstall lua python bash json yaml markdown`
+### LSP가 작동하지 않음
 
+```vim
+:LspInfo
+```
+pyright가 attached 상태인지 확인
+
+### 자동완성이 안 됨
+
+1. `:LspInfo`로 LSP 연결 확인
+2. Mason에서 pyright 설치 확인: `:Mason`
+3. `.venv`가 프로젝트 루트에 있는지 확인
+
+### Tree-sitter 오류
+
+```bash
+brew install tree-sitter
+```
 
 확인:
-
-`:checkhealth nvim-treesitter`
-
-
-정상 상태:
-```
-✔ tree-sitter-cli found
-✔ Installed languages: lua python ...
+```vim
+:checkhealth nvim-treesitter
 ```
 
-### 7️⃣ Python 프로젝트 (uv)
-가상환경 생성
-`uv venv`
+### 아이콘이 깨짐
 
-필수 패키지
-`uv pip install black isort debugpy pyright fastapi uvicorn`
-
-### 8️⃣ Keymap Cheat Sheet
-- **기본/창**: `<leader>w` 저장, `<leader>q` 종료, `<C-h/j/k/l>` 창 이동, `<A-h/j/k/l>` 리사이즈, `<leader>sv`/`<leader>sh` 분할.
-- **파일/탐색**: `<leader>n` NERDTree 토글, `<leader>nf` 현재 파일 찾기, `<leader>ff` 파일 검색, `<leader>fg` 라이브 grep, `<leader>fb` 버퍼, `<leader>fr` 최근 파일.
-- **진단/LSP**: `<leader>e` 다이얼로그, `[d`/`]d` 이전/다음, `K` 호버, `gd` 정의, `gr` 참조, `<leader>rn` 리네임, `<leader>ca` 코드 액션.
-- **완성/스니펫**: `Ctrl-Space`/`Ctrl-@` 완성 메뉴, 메뉴 열려 있을 때 `<CR>` 확정(닫힘문자 자동삽입), 메뉴 없으면 줄바꿈+자동 들여쓰기. nvim-autopairs가 (), "", {} 등을 자동으로 닫음.
-- **실행**: `<leader>rr` 현재 파이썬 파일 `uv run`, `<leader>ri` input.txt stdin 실행, `<leader>rc` cases diff 실행, `<leader>fa` FastAPI run (`uvicorn main:app --reload`).
-- **알고리즘 템플릿**: `<leader>at` 빈 파이썬 버퍼에 기본 템플릿 삽입.
-- **디버깅 (DAP)**: `<leader>db` BP, `<leader>dB` 조건 BP, `<leader>dc` 계속, `<leader>do/di/dO` step over/into/out, `<leader>dh` hover, `<leader>ds` scopes, `<leader>du` UI 토글, `<leader>dp` REPL, `<leader>dr` restart, `<leader>dq` 종료.
-- **테마**: `<leader>tc` Cyberdream, `<leader>tt` Tokyonight, `<leader>to` Oxocarbon, `<leader>tm` Catppuccin.
-
-### 9️⃣ FastAPI 실행
-
-프로젝트 루트에서 main.py가 있을 때:
-
-- <leader>fa
-
-
-실행:
-
-`uvicorn main:app --reload`
-
-### 10️⃣ 문제 해결 가이드
-
-❌ tree-sitter-cli not found
-brew install tree-sitter-cli
-
-❌ module 'nvim-treesitter.configs' not found
-
-plugins.lua에서 treesitter는 opts = {} 방식만 사용
-
-config = function() 사용 금지 (Neovim 0.11)
-
-## 📌 권장 사항
-
-- `lazy-lock.json` 커밋 유지 (완전 재현)
-
-Tree-sitter는 auto_install = false
-
-파서 업데이트는 수동 (:TSUpdate)
-
-🏁 Final State Checklist
-
- Neovim 0.11 실행
-
- :Lazy 에러 없음
-
- :checkhealth nvim-treesitter OK
-
- Python LSP(Pyright) 정상
-
- Debug / Breakpoint 정상
-
-## 🚀 Next Steps (Optional)
-
-ruff --fix → isort → black 저장 파이프라인
-
-PyTorch tensor hover 요약
-
-프로젝트 타입별 LSP 강도 자동 전환
-
-iTerm2 → Preferences → Profiles → Text
-✅ Font
-
-반드시 이것 중 하나여야 함
-
-JetBrainsMono Nerd Font
-
-JetBrainsMono Nerd Font Mono
-
-❌ JetBrains Mono (일반 버전) ❌
-
-👉 이름에 반드시 Nerd Font가 들어가야 한다
-
-설정 예
-
-Font: JetBrainsMono Nerd Font
-
-Size: 13~14
-
-Use ligatures: ON
-
-Anti-aliased: ON
-
-📌 여기서 Apply 안 누르고 창 닫는 경우도 많으니 꼭 확인
-
-3️⃣ Nerd Font 설치 여부 재확인 (터미널)
+iTerm2에서 Nerd Font 사용 확인:
+```bash
 ls ~/Library/Fonts | grep -i jetbrains
+```
 
+---
 
-정상이라면 이런 게 보여야 함:
+## File Structure
 
-JetBrainsMonoNerdFont-Regular.ttf
-JetBrainsMonoNerdFontMono-Regular.ttf
+```
+~/.config/nvim/
+├── init.lua          # 진입점
+├── lua/
+│   ├── settings.lua  # 기본 설정, Python 환경 감지
+│   ├── keymaps.lua   # 단축키
+│   ├── plugins.lua   # lazy.nvim 플러그인
+│   └── lsp.lua       # LSP + 자동완성 설정
+└── README.md
+```
 
+---
 
-없다면 다시 설치:
+## Checklist
 
-brew tap homebrew/cask-fonts
-brew install --cask font-jetbrains-mono-nerd-font
-
-
-설치 후 iTerm2 완전 재시작 (⌘Q 필수)
-
-4️⃣ iTerm2 Fallback 폰트 설정 (중요, 은근히 안 되는 포인트)
-Preferences → Profiles → Text → Font
-
-Use built-in Powerline glyphs ✅ ON
-
-Unicode normalization form → None
-
-Fallback fonts:
-
-Symbols Nerd Font
-
-Noto Color Emoji (선택)
-
-👉 fallback이 없으면 일부 아이콘이 ?로 뜰 수 있음
+- [ ] Neovim 0.11+ 실행
+- [ ] `:Lazy` 에러 없음
+- [ ] `:checkhealth nvim-treesitter` OK
+- [ ] `:LspInfo`에서 pyright attached
+- [ ] `pri` + Tab으로 자동완성 작동
+- [ ] 디버깅 브레이크포인트 작동
