@@ -12,6 +12,11 @@ mason_lspconfig.setup({
 local cmp = require("cmp")
 local luasnip = require("luasnip")
 
+local has_words_before = function()
+  local line, col = unpack(vim.api.nvim_win_get_cursor(0))
+  return col ~= 0 and vim.api.nvim_buf_get_lines(0, line - 1, line, true)[1]:sub(col, col):match("%s") == nil
+end
+
 cmp.setup({
   snippet = { expand = function(args) luasnip.lsp_expand(args.body) end },
   mapping = cmp.mapping.preset.insert({
@@ -25,10 +30,40 @@ cmp.setup({
     -- <C-Space> is often intercepted on macOS/terminals; add <C-@> as alias.
     ["<C-Space>"] = cmp.mapping.complete(),
     ["<C-@>"] = cmp.mapping.complete(),
+    -- Tab for cycling through completions
+    ["<Tab>"] = cmp.mapping(function(fallback)
+      if cmp.visible() then
+        cmp.select_next_item()
+      elseif luasnip.expand_or_jumpable() then
+        luasnip.expand_or_jump()
+      elseif has_words_before() then
+        cmp.complete()
+      else
+        fallback()
+      end
+    end, { "i", "s" }),
+    ["<S-Tab>"] = cmp.mapping(function(fallback)
+      if cmp.visible() then
+        cmp.select_prev_item()
+      elseif luasnip.jumpable(-1) then
+        luasnip.jump(-1)
+      else
+        fallback()
+      end
+    end, { "i", "s" }),
+    -- Scroll documentation
+    ["<C-b>"] = cmp.mapping.scroll_docs(-4),
+    ["<C-f>"] = cmp.mapping.scroll_docs(4),
+    ["<C-e>"] = cmp.mapping.abort(),
   }),
-  sources = {
-    { name = "nvim_lsp" },
-    { name = "luasnip" },
+  sources = cmp.config.sources({
+    { name = "nvim_lsp", priority = 100 },
+    { name = "luasnip", priority = 50 },
+  }, {
+    { name = "buffer", priority = 10 },
+  }),
+  completion = {
+    completeopt = "menu,menuone,noinsert",
   },
 })
 
@@ -79,11 +114,11 @@ local function pyright_root_dir(fname)
     or vim.loop.cwd()
 end
 
--- Neovim 0.11+ LSP config API (avoids deprecated lspconfig setup)
-vim.lsp.config("pyright", {
+-- Setup pyright via lspconfig
+require("lspconfig").pyright.setup({
   cmd = pyright_cmd(),
-  root_dir = pyright_root_dir,
   capabilities = capabilities,
+  root_dir = pyright_root_dir,
   settings = {
     python = {
       analysis = {
@@ -94,15 +129,11 @@ vim.lsp.config("pyright", {
       },
     },
   },
-  before_init = function(_, config)
-    local root = config.root_dir or pyright_root_dir(vim.api.nvim_buf_get_name(0))
-    config.settings = config.settings or {}
-    config.settings.python = config.settings.python or {}
-    config.settings.python.pythonPath = get_python_path(root)
+  on_init = function(client)
+    local root = client.config.root_dir or vim.loop.cwd()
+    client.config.settings.python.pythonPath = get_python_path(root)
   end,
 })
-
-vim.lsp.enable("pyright")
 
 -- LSP keymaps on attach
 vim.api.nvim_create_autocmd("LspAttach", {

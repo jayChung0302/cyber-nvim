@@ -56,15 +56,17 @@ require("lazy").setup({
 
   -- Treesitter
   {
-  "nvim-treesitter/nvim-treesitter",
-  build = ":TSUpdate",
-  opts = {
-    ensure_installed = { "lua", "python", "bash", "json", "yaml", "markdown" },
-    auto_install = false,
-    highlight = { enable = true },
-    indent = { enable = true },
+    "nvim-treesitter/nvim-treesitter",
+    build = ":TSUpdate",
+    config = function()
+      require("nvim-treesitter").setup({
+        ensure_installed = { "lua", "python", "bash", "json", "yaml", "markdown" },
+        auto_install = true,
+        highlight = { enable = true },
+        indent = { enable = true },
+      })
+    end,
   },
-},
 
 
   -- Telescope
