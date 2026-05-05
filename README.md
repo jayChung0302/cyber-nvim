@@ -4,6 +4,8 @@ Neovim 0.11 + lazy.nvim + uv + FastAPI + PyTorch + Debug(DAP)
 
 Apple Silicon(macOS arm64) 기준으로 완전 재현 가능한 설정
 
+> Ubuntu 사용자는 [INSTALL_UBUNTU.md](./INSTALL_UBUNTU.md)를 참고하세요.
+
 ## Features
 
 - Python / FastAPI / ML 개발 최적화
